@@ -92,7 +92,7 @@ echo "You can now run the demo generation script."
 echo "To apply the environment variable in this terminal, run:"
 echo "  source ~/.bashrc"
 ```
-2. Add SHAP_YASA_DIR to make scripts executable globally:
+2. Add SHAP_YASA_DIR variable to make scripts executable globally:
 > ⚠️ Change path before executing
 ```bash
 echo 'export SHAP_YASA_DIR=YOUR_PATH_HERE' >> ~/.bashrc && source ~/.bashrc
@@ -108,5 +108,5 @@ repomix .
 ```
 2. Add this file in chat
 3. Type:
-  - Find websites — to find websites
-  - Bash mode. Clone URL or JSON report — to redisign specific website
+  - `Find websites` — to find websites
+  - `Bash mode. Clone URL or JSON report` — to redisign specific website
