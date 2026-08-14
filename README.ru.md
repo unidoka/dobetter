@@ -82,6 +82,9 @@ fi
 
 export PUPPETEER_EXECUTABLE_PATH="$CHROME_PATH"
 
+echo "installing repomix"
+npm install -g repomix
+
 echo ""
 echo "✅ Все зависимости установлены!"
 echo "   Node: $(node -v)"
