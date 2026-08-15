@@ -219,3 +219,6 @@ __marimo__/
 
 repomix-output*
 .aider*
+
+node_modules/
+workspace/

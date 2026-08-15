@@ -1,10 +1,18 @@
-FROM node:20-bullseye-slim
+FROM node:latest
 
 RUN apt-get update && apt-get install -y \
     chromium \
-    fonts-freefont-ttf \
-    --no-install-recommends \
+    libnss3 \
+    libatk-bridge2.0-0 \
+    libdrm2 \
+    libxkbcommon0 \
+    libgbm1 \
+    libasound2 \
     && rm -rf /var/lib/apt/lists/*
+
+ENV PUPPETEER_EXECUTABLE_PATH=/usr/bin/chromium \
+    SHAP_YASA_DIR=/app \
+    PROJECT_DIR=/app
 
 WORKDIR /app
 
@@ -13,6 +21,4 @@ RUN npm install
 
 COPY . .
 
-RUN mkdir -p /app/workspace
-
-ENTRYPOINT ["/bin/bash"]
+CMD ["/bin/bash"]

@@ -8,25 +8,26 @@
 
 ## Get started
 
-### Используя npx skills
-
-```bash
-npx skills@latest add unidoka/shap-yasa
-```
-
 ### Используя Docker
 
 ```bash
-docker build -t shap-yasa .
+docker compose up -d --build
 ```
 
 Затем просто запустите контейнер в режиме bash:
 
 ```bash
-docker run --rm -it --entrypoint bash shap-yasa
+docker compose exec shap-yasa bash
+cd workspace
 ```
 
 И выполняйте команды внутри контейнера.
+
+### Используя npx skills
+
+```bash
+npx skills@latest add unidoka/shap-yasa
+```
 
 ### Используя локальное окружение (Linux, MacOS, WSL)
 
@@ -36,14 +37,20 @@ docker run --rm -it --entrypoint bash shap-yasa
 
 set -euo pipefail
 
-echo "🚀 Запуск настройки окружения..."
+echo "🚀 Запуск автоматической настройки окружения (Plug-and-Play)..."
 
+PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+BASHRC="$HOME/.bashrc"
+
+echo "📂 Директория проекта определена как: $PROJECT_DIR"
+
+echo "🔄 Обновление списков пакетов и установка зависимостей..."
 sudo apt update -y
 sudo apt install -y curl wget unzip software-properties-common apt-transport-https ca-certificates gnupg
 
 if ! command -v node &> /dev/null; then
     echo "📦 Установка Node.js LTS из NodeSource..."
-    curl -fsSL https://deb.nodesource.com/setup_20.x | sudo -E bash -
+    curl -fsSL https://nodesource.com | sudo -E bash -
     sudo apt install -y nodejs
 else
     echo "✅ Node.js уже установлен: $(node -v)"
@@ -59,46 +66,51 @@ elif command -v google-chrome &> /dev/null; then
 fi
 
 if [ -z "$CHROME_PATH" ]; then
-    echo "📦 Установка Chromium..."
-    sudo apt install -y chromium-browser || sudo apt install -y chromium
-    CHROME_PATH=$(which chromium-browser || which chromium)
+    echo "📦 Браузер не найден. Установка Chromium..."
+    sudo apt install -y chromium-browser  sudo apt install -y chromium
+    CHROME_PATH=$(which chromium-browser  which chromium)
 fi
 
 echo "✅ Chrome/Chromium найден по адресу: $CHROME_PATH"
 
+echo "📦 Проверка и глобальная установка puppeteer-core..."
 if ! npm list -g puppeteer-core &> /dev/null; then
-    echo "📦 Установка puppeteer-core глобально..."
-    sudo npm install -g puppeteer-core
+    sudo npm install -g puppeteer-core --unsafe-perm=true
 else
     echo "✅ puppeteer-core уже установлен глобально."
 fi
 
-if ! grep -q "PUPPETEER_EXECUTABLE_PATH" ~/.bashrc; then
-    echo "export PUPPETEER_EXECUTABLE_PATH=\"$CHROME_PATH\"" >> ~/.bashrc
-    echo "✅ Переменная PUPPETEER_EXECUTABLE_PATH добавлена в ~/.bashrc"
-else
-    echo "ℹ️  PUPPETEER_EXECUTABLE_PATH уже установлена в ~/.bashrc"
+echo "📝 Настройка переменных окружения в $BASHRC..."
+
+START_MARKER="# === SHAP-YASA CONFIG START ==="
+END_MARKER="# === SHAP-YASA CONFIG END ==="
+
+if grep -q "$START_MARKER" "$BASHRC"; then
+    sed -i "/$START_MARKER/,/$END_MARKER/d" "$BASHRC"
 fi
 
+cat << EOF >> "$BASHRC"
+$START_MARKER
 export PUPPETEER_EXECUTABLE_PATH="$CHROME_PATH"
+export SHAP_YASA_DIR="$PROJECT_DIR"
+export PATH="\$PATH:\$SHAP_YASA_DIR"
+$END_MARKER
+EOF
 
-echo "installing repomix"
-npm install -g repomix
+export PUPPETEER_EXECUTABLE_PATH="$CHROME_PATH"
+export SHAP_YASA_DIR="$PROJECT_DIR"
+export PATH="$PATH:$SHAP_YASA_DIR"
 
 echo ""
-echo "✅ Все зависимости установлены!"
-echo "   Node: $(node -v)"
-echo "   npm:  $(npm -v)"
-echo "   Chrome: $CHROME_PATH"
-echo ""
-echo "Теперь вы можете запустить скрипт генерации демо."
-echo "Чтобы применить переменные окружения в текущем терминале, выполните:"
-echo "  source ~/.bashrc"
-```
-2. Добавьте переменную SHAP_YASA_DIR, чтобы сделать скрипты доступными для выполнения глобально:
-> ⚠️ Измените путь перед выполнением
-```bash
-echo 'export SHAP_YASA_DIR=ВАШ_ПУТЬ_ЗДЕСЬ' >> ~/.bashrc && source ~/.bashrc
+echo "🎉 Настройка успешно завершена!"
+echo "----------------------------------------"
+echo "   🟢 Node.js: $(node -v)"
+echo "   🟢 npm:     $(npm -v)"
+echo "   🟢 Chrome:  $PUPPETEER_EXECUTABLE_PATH"
+echo "   🟢 Проект:  $SHAP_YASA_DIR"
+echo "----------------------------------------"
+echo "🚀 Все переменные уже активны в этом терминале!"
+echo "Вы можете сразу запускать ваши глобальные скрипты."
 ```
 
 ## Использование

@@ -1,0 +1,22 @@
+{
+  "name": "shap-yasa",
+  "version": "1.0.0",
+  "description": "Redising and present it",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/unidoka/shap-yasa.git"
+  },
+  "keywords": [],
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/unidoka/shap-yasa/issues"
+  },
+  "homepage": "https://github.com/unidoka/shap-yasa#readme",
+  "dependencies": {
+    "puppeteer-core": "^25.7.0"
+  }
+}

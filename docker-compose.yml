@@ -1,17 +1,18 @@
 name: shap-yasa
 
 services:
-  agent:
+  shap-yasa:
     build: .
-    image: shap-yasa-agent
-    container_name: shap-yasa-pipeline
+    image: shap-yasa
+    container_name: shap-yasa
     volumes:
-      - .:/app
+      - .:/app                 
       - ./workspace:/app/workspace
     environment:
       - SHAP_YASA_DIR=/app
       - PROJECT_DIR=/app
       - PUPPETEER_EXECUTABLE_PATH=/usr/bin/chromium
+    working_dir: /app/workspace
     tty: true
     stdin_open: true
     command: /bin/bash
