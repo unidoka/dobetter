@@ -24,7 +24,6 @@ Then just run container as bash:
 
 ```bash
 docker compose exec shap-yasa bash
-cd workspace
 ```
 
 And execute commands inside container

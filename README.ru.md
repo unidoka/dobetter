@@ -18,7 +18,6 @@ docker compose up -d --build
 
 ```bash
 docker compose exec shap-yasa bash
-cd workspace
 ```
 
 И выполняйте команды внутри контейнера.
