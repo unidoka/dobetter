@@ -2,11 +2,11 @@
 
 Инструмент, который:
 
-* Находит сайты с проблемами.
-* Клонирует сайт по предоставленной ссылке.
-* Создает готовый к использованию .html-файл с предложением по сайту.
+* Находит сайты с проблемами UX/UI.
+* Делает редизайн сайта по предоставленной ссылке, HTML-коду или просто короткому описанию.
+* Создаёт готовое к отправке демо (например, автоматическую видеозапись экрана, PDF с вашим дизайном или HTML-файл, готовый для отправки по электронной почте).
 
-## Get started
+## Getting started
 
 ### Используя Docker
 
@@ -14,7 +14,7 @@
 docker compose up -d --build
 ```
 
-Затем просто запустите контейнер в режиме bash:
+Затем просто зайдите в контейнер как bash:
 
 ```bash
 docker compose exec shap-yasa bash
@@ -22,37 +22,32 @@ docker compose exec shap-yasa bash
 
 И выполняйте команды внутри контейнера.
 
-### Используя npx skills
+### Using npx skills
 
 ```bash
 npx skills@latest add unidoka/shap-yasa
 ```
 
-### Используя локальное окружение (Linux, MacOS, WSL)
+### Локально (Linux, MacOS, WSL)
 
-1. Запустите этот скрипт настройки в терминале (используйте WSL в Windows):
+1. Запустите этот установочный скрипт в терминале (в Windows используйте WSL):
 ```bash
 #!/bin/bash
 
 set -euo pipefail
 
-echo "🚀 Запуск автоматической настройки окружения (Plug-and-Play)..."
-
 PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 BASHRC="$HOME/.bashrc"
 
-echo "📂 Директория проекта определена как: $PROJECT_DIR"
-
-echo "🔄 Обновление списков пакетов и установка зависимостей..."
 sudo apt update -y
 sudo apt install -y curl wget unzip software-properties-common apt-transport-https ca-certificates gnupg
 
 if ! command -v node &> /dev/null; then
-    echo "📦 Установка Node.js LTS из NodeSource..."
+    echo "📦 Node.js LTS"
     curl -fsSL https://nodesource.com | sudo -E bash -
     sudo apt install -y nodejs
 else
-    echo "✅ Node.js уже установлен: $(node -v)"
+    echo "✅ Node.js: $(node -v)"
 fi
 
 CHROME_PATH=""
@@ -65,21 +60,21 @@ elif command -v google-chrome &> /dev/null; then
 fi
 
 if [ -z "$CHROME_PATH" ]; then
-    echo "📦 Браузер не найден. Установка Chromium..."
+    echo "📦 Chromium..."
     sudo apt install -y chromium-browser  sudo apt install -y chromium
     CHROME_PATH=$(which chromium-browser  which chromium)
 fi
 
-echo "✅ Chrome/Chromium найден по адресу: $CHROME_PATH"
+echo "✅ Chrome/Chromium: $CHROME_PATH"
 
-echo "📦 Проверка и глобальная установка puppeteer-core..."
+echo "📦 puppeteer-core..."
 if ! npm list -g puppeteer-core &> /dev/null; then
     sudo npm install -g puppeteer-core --unsafe-perm=true
 else
-    echo "✅ puppeteer-core уже установлен глобально."
+    echo "✅ puppeteer-core"
 fi
 
-echo "📝 Настройка переменных окружения в $BASHRC..."
+echo "📝 $BASHRC..."
 
 START_MARKER="# === SHAP-YASA CONFIG START ==="
 END_MARKER="# === SHAP-YASA CONFIG END ==="
@@ -101,26 +96,42 @@ export SHAP_YASA_DIR="$PROJECT_DIR"
 export PATH="$PATH:$SHAP_YASA_DIR"
 
 echo ""
-echo "🎉 Настройка успешно завершена!"
+echo "🎉🎉🎉"
 echo "----------------------------------------"
-echo "   🟢 Node.js: $(node -v)"
-echo "   🟢 npm:     $(npm -v)"
-echo "   🟢 Chrome:  $PUPPETEER_EXECUTABLE_PATH"
-echo "   🟢 Проект:  $SHAP_YASA_DIR"
+echo "   🟢 Node.js:  $(node -v)"
+echo "   🟢 npm:      $(npm -v)"
+echo "   🟢 Chrome:   $PUPPETEER_EXECUTABLE_PATH"
+echo "   🟢 project:  $SHAP_YASA_DIR"
 echo "----------------------------------------"
-echo "🚀 Все переменные уже активны в этом терминале!"
-echo "Вы можете сразу запускать ваши глобальные скрипты."
+echo "🚀 Ready"
 ```
 
 ## Использование
 
 ### ИИ-чаты
 
-1. Получите весь контекст и содержимое файлов с помощью repomix:
+#### 1. Получите весь контекст и содержимое файлов с помощью repomix:
 ```bash
-repomix .
+repomix
 ```
-2. Добавьте полученный файл в чат.
-3. Введите:
-  - `Find websites` — чтобы найти сайты.
-  - `Bash mode. Clone URL or JSON report` — чтобы выполнить редизайн конкретного сайта.
+
+#### 2. Добавьте этот файл в чат
+
+#### 3. Выберите режим:
+
+  ##### 3.1 Find websites
+
+  Введите `Find websites`, и получите машинно-читаемый отчёт и удобную для человека сводную таблицу.
+
+  ##### 3.2 Redisign
+
+  Введите `Bash mode. Redisign <URL или JSON-отчёт>`, чтобы сделать редизайн конкретного сайта.
+  Чтобы сделать его более точным, прикрепите дамп кода сайта с помощью curl:
+
+  ```bash
+  curl -s --noproxy "*" <WEBSITE_URL> | tr -d '[:space:]'
+  ```
+
+  Это даст вам очищенный от лишних пробелов дамп сайта.
+  Затем вы можете добавить свои комментарии о дизайне, который хотите видеть (минимализм, современный и т. д.), как дизайнер.
+  ИИ просто выберет Taste Skill для этой задачи и поможет вам сделать его лучше.

@@ -2,17 +2,11 @@
 
 Tool that:
 
-* Find websites with problems.
-* Clone website by provided link
-* Make ready-to-use .html file with offer about website
+* Find websites with UX/UI problems.
+* Redisign website by provided link, html code or just short description/
+* Make ready-to-send demo (e.g. auto screencast, .pdf with your design or email-ready .html)
 
 ## Getting started
-
-### Using npx skills
-
-```bash
-npx skills@latest add unidoka/shap-yasa
-```
 
 ### Using Docker
 
@@ -26,7 +20,13 @@ Then just run container as bash:
 docker compose exec shap-yasa bash
 ```
 
-And execute commands inside container
+And execute commands inside container.
+
+### Using npx skills
+
+```bash
+npx skills@latest add unidoka/shap-yasa
+```
 
 ### Using local environment (Linux, MacOS, WSL)
 
@@ -36,23 +36,18 @@ And execute commands inside container
 
 set -euo pipefail
 
-echo "🚀 Запуск автоматической настройки окружения (Plug-and-Play)..."
-
 PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 BASHRC="$HOME/.bashrc"
 
-echo "📂 Директория проекта определена как: $PROJECT_DIR"
-
-echo "🔄 Обновление списков пакетов и установка зависимостей..."
 sudo apt update -y
 sudo apt install -y curl wget unzip software-properties-common apt-transport-https ca-certificates gnupg
 
 if ! command -v node &> /dev/null; then
-    echo "📦 Установка Node.js LTS из NodeSource..."
+    echo "📦 Node.js LTS"
     curl -fsSL https://nodesource.com | sudo -E bash -
     sudo apt install -y nodejs
 else
-    echo "✅ Node.js уже установлен: $(node -v)"
+    echo "✅ Node.js: $(node -v)"
 fi
 
 CHROME_PATH=""
@@ -65,21 +60,21 @@ elif command -v google-chrome &> /dev/null; then
 fi
 
 if [ -z "$CHROME_PATH" ]; then
-    echo "📦 Браузер не найден. Установка Chromium..."
+    echo "📦 Chromium..."
     sudo apt install -y chromium-browser  sudo apt install -y chromium
     CHROME_PATH=$(which chromium-browser  which chromium)
 fi
 
-echo "✅ Chrome/Chromium найден по адресу: $CHROME_PATH"
+echo "✅ Chrome/Chromium: $CHROME_PATH"
 
-echo "📦 Проверка и глобальная установка puppeteer-core..."
+echo "📦 puppeteer-core..."
 if ! npm list -g puppeteer-core &> /dev/null; then
     sudo npm install -g puppeteer-core --unsafe-perm=true
 else
-    echo "✅ puppeteer-core уже установлен глобально."
+    echo "✅ puppeteer-core"
 fi
 
-echo "📝 Настройка переменных окружения в $BASHRC..."
+echo "📝 $BASHRC..."
 
 START_MARKER="# === SHAP-YASA CONFIG START ==="
 END_MARKER="# === SHAP-YASA CONFIG END ==="
@@ -101,25 +96,42 @@ export SHAP_YASA_DIR="$PROJECT_DIR"
 export PATH="$PATH:$SHAP_YASA_DIR"
 
 echo ""
-echo "🎉 Setup completed!"
+echo "🎉🎉🎉"
 echo "----------------------------------------"
-echo "   🟢 Node.js: $(node -v)"
-echo "   🟢 npm:     $(npm -v)"
-echo "   🟢 Chrome:  $PUPPETEER_EXECUTABLE_PATH"
-echo "   🟢 Проект:  $SHAP_YASA_DIR"
+echo "   🟢 Node.js:  $(node -v)"
+echo "   🟢 npm:      $(npm -v)"
+echo "   🟢 Chrome:   $PUPPETEER_EXECUTABLE_PATH"
+echo "   🟢 project:  $SHAP_YASA_DIR"
 echo "----------------------------------------"
-echo "🚀 Ready to use"
+echo "🚀 Ready"
 ```
 
 ## Usage
 
 ### Chat AI's
 
-1. Get all context and files content using repomix:
+#### 1. Get all context and files content using repomix:
 ```bash
-repomix .
+repomix
 ```
-2. Add this file in chat
-3. Type:
-  - `Find websites` — to find websites
-  - `Bash mode. Clone URL or JSON report` — to redisign specific website
+
+#### 2. Add this file into chat
+
+#### 3. Choose mode:
+
+  ##### 3.1 Find websites
+
+  Type `Find websites` and machine readable report and human readable summary table.
+
+  ##### 3.2 Redisign
+
+  Type `Bash mode. Redisign <URL or JSON report>` to redisign specific website. 
+  To make it more accurate attach website code dump using curl:
+
+  ```bash
+  curl -s --noproxy "*" <WEBSITE_URL> | tr -d '[:space:]'
+  ```
+
+  This will give you stripped dump of website. 
+  Then you can add your comments about design you want to see (minimalist, modern, etc.) as designer.
+  AI just choose Taste Skill for this task and helps you to make it better.
